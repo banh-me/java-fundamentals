@@ -1,61 +1,38 @@
-import java.util.Objects;
+import java.util.Arrays;
 import java.util.Scanner;
 
 public class Main {
-  static class Account {
-    private int balance;
-
-    Account(int opening) {
-      this.balance = opening;
-    }
-
-    void deposit(int amount) {
-      if (amount > 0) {
-        this.balance += amount;
-      }
-    }
-
-    boolean withdraw(int amount) {
-      if (amount > 0 && amount <= this.balance) {
-        this.balance -= amount;
-        return true;
-      }
-      return false;
-    }
-
-    int getBalance() {
-      return this.balance;
-    }
-  }
-
   public static void main(String[] args) {
     Scanner sc = new Scanner(System.in);
+    String line = sc.nextLine();
 
-    int opening = Integer.parseInt(sc.nextLine());
-    Account account = new Account(opening);
+    if (line.length() == 0) {
+      System.out.println("none");
+    }
 
-    int count = Integer.parseInt(sc.nextLine());
-    for (int i = 0; i < count; i++) {
-      String[] command = sc.nextLine().split(" ");
-      String action = command[0];
+    int[] nums = Arrays.stream(line.split(" ")).mapToInt(Integer::parseInt).toArray();
+    long total = 0;
+    for (int num : nums) {
+      total += num;
+    }
 
-      if (Objects.equals(action, "balance")) {
-        System.out.printf("balance: %d%n", account.getBalance());
-        continue;
-      }
+    float average = (float) total / nums.length;
 
-      int amount = Integer.parseInt(command[1]);
-
-      if (Objects.equals(action, "withdraw")) {
-        boolean sufficient = account.withdraw(amount);
-        if (!sufficient) {
-          System.out.println("insufficient funds");
+    StringBuilder sb = new StringBuilder();
+    for (int num : nums) {
+      if (num > average) {
+        if (sb.length() > 0) {
+          sb.append(" ");
         }
+        sb.append(num);
       }
+    }
 
-      if (Objects.equals(action, "deposit")) {
-        account.deposit(amount);
-      }
+    String output = sb.toString();
+    if (output != "") {
+      System.out.println(output);
+    } else {
+      System.out.println("none");
     }
   }
 }
