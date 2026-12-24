@@ -1,38 +1,29 @@
-import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Scanner;
 
 public class Main {
   public static void main(String[] args) {
     Scanner sc = new Scanner(System.in);
-    String line = sc.nextLine();
+    String lines = sc.nextLine();
+    String[] words = lines.split(" ");
+    Map<String, Integer> count = new HashMap<>();
 
-    if (line.length() == 0) {
-      System.out.println("none");
+    for (String word : words) {
+      count.put(word, count.getOrDefault(word, 0) + 1);
     }
 
-    int[] nums = Arrays.stream(line.split(" ")).mapToInt(Integer::parseInt).toArray();
-    long total = 0;
-    for (int num : nums) {
-      total += num;
-    }
-
-    float average = (float) total / nums.length;
-
-    StringBuilder sb = new StringBuilder();
-    for (int num : nums) {
-      if (num > average) {
-        if (sb.length() > 0) {
-          sb.append(" ");
-        }
-        sb.append(num);
+    int max = Integer.MIN_VALUE;
+    String mostFrequentWord = null;
+    for (String word : words) {
+      if (count.get(word) > max) {
+        mostFrequentWord = word;
+        max = count.get(word);
       }
     }
 
-    String output = sb.toString();
-    if (output != "") {
-      System.out.println(output);
-    } else {
-      System.out.println("none");
+    if (mostFrequentWord != null) {
+      System.out.println(mostFrequentWord + " " + max);
     }
   }
 }
