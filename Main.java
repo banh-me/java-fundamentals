@@ -1,72 +1,54 @@
 import java.util.Scanner;
 
-class Employee {
-  protected String name;
-  protected int base;
+interface Formatter {
+  String format(String s);
 
-  Employee(String name, int base) {
-    this.name = name;
-    this.base = base;
-  }
-
-  int monthlyPay() {
-    return base;
-  }
-
-  String describe() {
-    return name + ": " + monthlyPay();
+  default Formatter andThen(Formatter next) {
+    return s -> next.format(format(s));
   }
 }
 
-class Manager extends Employee {
-  private int team;
-
-  Manager(String name, int base, int team) {
-    super(name, base);
-    this.team = team;
-  }
-
+class Shout implements Formatter {
   @Override
-  int monthlyPay() {
-    return super.monthlyPay() + (500 * team);
+  public String format(String s) {
+    return s.toUpperCase() + "!";
   }
 }
 
-class Intern extends Employee {
-  Intern(String name, int base) {
-    super(name, base);
-  }
-
+class Whisper implements Formatter {
   @Override
-  int monthlyPay() {
-    return super.monthlyPay() / 2;
+  public String format(String s) {
+    return s.toLowerCase();
+  }
+}
+
+class Reverse implements Formatter {
+  @Override
+  public String format(String s) {
+    return new StringBuilder(s).reverse().toString();
   }
 }
 
 public class Main {
   public static void main(String[] args) {
     Scanner sc = new Scanner(System.in);
-    int count = sc.nextInt();
-    int total = 0;
-    for (int i = 0; i < count; i++) {
-      String type = sc.next();
-      String name = sc.next();
-      int base = sc.nextInt();
+    String line = sc.nextLine();
+    int count = Integer.parseInt(sc.nextLine().trim());
 
-      Employee employee =
-          switch (type) {
-            case "M" -> {
-              int team = sc.nextInt();
-              yield new Manager(name, base, team);
-            }
-            case "I" -> new Intern(name, base);
-            default -> new Employee(name, base);
+    Formatter formatter = s -> s;
+    for (int i = 0; i < count; i++) {
+      String rule = sc.nextLine().trim();
+      Formatter next =
+          switch (rule) {
+            case "shout" -> new Shout();
+            case "whisper" -> new Whisper();
+            case "reverse" -> new Reverse();
+            default -> s -> s;
           };
 
-      total += employee.monthlyPay();
-      System.out.println(employee.describe());
+      formatter = formatter.andThen(next);
     }
 
-    System.out.println("Total: " + total);
+    System.out.println(formatter.format(line));
   }
 }
